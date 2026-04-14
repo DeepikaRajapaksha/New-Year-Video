@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: black;
+  font-family: Arial, sans-serif;
+}
+
+/* Main text */
+#text {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 80px;
+  color: white;
+  letter-spacing: 5px;
+  z-index: 2;
+  text-align: center;
+}
+
+/* Sub message */
+#subText {
+  position: absolute;
+  top: 65%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  text-align: center;
+  font-size: 22px;
+  z-index: 2;
+  line-height: 1.6;
+  opacity: 0;
+  transition: opacity 2s;
+}
+
+/* Glow effect */
+.glow {
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from {
+    text-shadow: 0 0 10px #fff, 0 0 20px #ff0080;
+  }
+  to {
+    text-shadow: 0 0 20px #00ffff, 0 0 40px #ffcc00;
+  }
+}
+
+/* Canvas behind */
+canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+</style>
+</head>
+
+<body>
+
+<h1 id="text"></h1>
+<div id="subText"></div>
+<canvas id="fireworks"></canvas>
+
+<audio id="bgMusic" loop>
+  <source src="newyear.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// ===== TEXT ANIMATION =====
+const text = "Happy New Year!";
+const element = document.getElementById("text");
+const subText = document.getElementById("subText");
+
+let index = 0;
+const typingSpeed = 250;
+
+// Message (Sinhala + Tamil)
+const message = `
+සුභ සිංහල හා දෙමළ අලුත් අවුරුද්දක් වේවා! <br>
+ඔබගේ සියලු සිහින සැබෑ වී සතුට, සාර්ථකත්වය හා සම්පත් ලැබේවා! <br><br>
+
+இனிய சிங்கள மற்றும் தமிழ் புத்தாண்டு நல்வாழ்த்துகள்! <br>
+உங்கள் கனவுகள் நனவாகட்டும்!
+`;
+
+function typeEffect() {
+  if (index < text.length) {
+    element.innerHTML += text.charAt(index);
+    index++;
+    setTimeout(typeEffect, typingSpeed);
+  } else {
+    element.classList.add("glow");
+
+    // Show message after delay
+    setTimeout(() => {
+      subText.innerHTML = message;
+      subText.style.opacity = 1;
+    }, 1500);
+  }
+}
+
+typeEffect();
+
+
+// ===== FIREWORKS =====
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+function createFirework(x, y) {
+  for (let i = 0; i < 50; i++) {
+    particles.push({
+      x: x,
+      y: y,
+      dx: (Math.random() - 0.5) * 6,
+      dy: (Math.random() - 0.5) * 6,
+      life: 100
+    });
+  }
+}
+
+function animate() {
+  ctx.fillStyle = "rgba(0,0,0,0.2)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  particles.forEach((p, i) => {
+    p.x += p.dx;
+    p.y += p.dy;
+    p.life--;
+
+    ctx.fillStyle = "hsl(" + Math.random() * 360 + ",100%,50%)";
+    ctx.fillRect(p.x, p.y, 3, 3);
+
+    if (p.life <= 0) {
+      particles.splice(i, 1);
+    }
+  });
+
+  requestAnimationFrame(animate);
+}
+
+setInterval(() => {
+  createFirework(
+    Math.random() * canvas.width,
+    Math.random() * canvas.height / 2
+  );
+}, 800);
+
+animate();
+
+
+// ===== MUSIC FIX =====
+const music = document.getElementById("bgMusic");
+
+// Start music on ANY user interaction
+function startMusic() {
+  music.play().catch(() => {});
+  
+  // Remove event after first play
+  document.removeEventListener("click", startMusic);
+  document.removeEventListener("keydown", startMusic);
+}
+
+document.addEventListener("click", startMusic);
+document.addEventListener("keydown", startMusic);
+</script>
+
+</body>
+</html>
